@@ -1,25 +1,9 @@
 import random
 
-from dokareni.base import (
-    d,
-    f,
-    k,
-    l,
-    m,
-    n,
-    notes_vec,
-    p,
-    play_note,
-    pnote,
-    r,
-    s,
-    t,
-    v,
-    z,
-)
+from dokareni.base import Note, notes, play_note, pnote
 
 # get notes and direction
-RAND_INLUDED_NOTES = [d, k, r, n, m, f, z, s, p, l, v, t]  # all
+RAND_INLUDED_NOTES = notes()  # all
 
 
 def get_random():
@@ -52,7 +36,7 @@ def check(root_note, drct, guess_intr, ans=()):
             correct_note_num = (root_note.num + dist) % 12
         else:  # drct == "\":
             correct_note_num = (root_note.num + 12 - dist) % 12
-        correct_note = notes_vec[correct_note_num]
+        correct_note = Note.from_num(correct_note_num)
         correct_notes.append(correct_note)
         # if len(ans) <= i or ans[i] != correct_note.syl:
         if len(ans) <= i or ans[i] != correct_note.let:

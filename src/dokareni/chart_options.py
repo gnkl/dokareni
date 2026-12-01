@@ -6,7 +6,7 @@ Equally spaced colours can be picked with https://www.w3schools.com/colors/color
 
 import argparse
 
-from dokareni.base import notes_vec
+from dokareni.base import Note
 
 # Built-in matplotlib styles that suit these pie charts (they mostly set background and text).
 # Gallery: https://matplotlib.org/stable/gallery/style_sheets/style_sheets_reference.html
@@ -23,7 +23,7 @@ DEFAULT_STYLE = "dark_background"
 # fmt: off
 PALETTES: dict[str, list[str]] = {
     # pure RGB cycle starting at chartreuse (the note colours in base.py)
-    "classic": [n.color for n in notes_vec],
+    "classic": [n.color for n in Note],
     # RGB cycle starting at red, with toned-down primaries/secondaries
     "wheel": ["#dd0000", "#ff8000", "#dddd22", "#80ff00", "#00dd00", "#00ff80",
               "#22dddd", "#0080ff", "#0000dd", "#8000ff", "#dd22dd", "#ff0080"],
@@ -44,8 +44,8 @@ PALETTES: dict[str, list[str]] = {
 # fmt: on
 
 LABELS: dict[str, list[str]] = {
-    "letters": [n.let for n in notes_vec],  # d k r n ...
-    "syllables": [n.syl for n in notes_vec],  # do ka re ni ...
+    "letters": [n.let for n in Note],  # d k r n ...
+    "syllables": [n.syl for n in Note],  # do ka re ni ...
     "classical": [
         "do (C)",
         "ka",

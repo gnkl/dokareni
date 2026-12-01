@@ -2,34 +2,23 @@ import random
 import signal
 import sys
 
-from dokareni.base import (
-    N_NOTES,
-    d,
-    f,
-    k,
-    l,
-    m,
-    n,
-    p,
-    play_note,
-    pnote,
-    r,
-    s,
-    t,
-    v,
-    z,
-)
+from dokareni.base import N_NOTES, Note, notes, play_note, pnote
 
 # get notes and direction
-RAND_INLUDED_NOTES = [d, k, r, n, m, f, z, s, p, l, v, t]  # all
+RAND_INLUDED_NOTES = notes()  # all
+# RAND_INLUDED_NOTES = notes("dmp")  # o triplet
+# RAND_INLUDED_NOTES = notes("kfl")  # a triplet
+# RAND_INLUDED_NOTES = notes("rzv")  # e triplet
+# RAND_INLUDED_NOTES = notes("nst")  # i triplet
+# RAND_INLUDED_NOTES = notes("drmzpv")  # cycle of 2s (oe sixet)
+# RAND_INLUDED_NOTES = notes("knfslt")  # cycle of 2s (ai sixet)
 
 
-# RAND_INLUDED_NOTES = [d,m,p] # o triplet
-# RAND_INLUDED_NOTES = [k,f,l] # a triplet
-# RAND_INLUDED_NOTES = [r,z,v] # e triplet
-# RAND_INLUDED_NOTES = [n,s,t] # i triplet
-# RAND_INLUDED_NOTES = [d,r,m,z,p,v] # cycle of 2s (oe sixet)
-# RAND_INLUDED_NOTES = [k,n,f,s,l,t] # cycle of 2s (ai sixet)
+def colored(letters: str) -> str:
+    """Colour a string of note letters, keeping spaces/newlines: colored("dmp mpd")."""
+    return "".join(c if c.isspace() else pnote(Note[c]) for c in letters)
+
+
 def get_random():
     num1 = random.randrange(len(RAND_INLUDED_NOTES))
     # num1 = 10
@@ -73,58 +62,27 @@ def play_two_notes(note1, note2, drct="/"):
 # Ctrl+C handler
 def signal_handler(sig, frame):
     print("\nYou pressed Ctrl+C!\nThe wheel of notes:")
-    print(
-        f"   {pnote(t)}{pnote(d)}  \n  {pnote(v)}  {pnote(k)} \n {pnote(l)}    {pnote(r)}\n {pnote(p)}    {pnote(n)}\n  {pnote(s)}  {pnote(m)} \n   {pnote(z)}{pnote(f)}  "
-    )
+    print(colored("   td  \n  v  k \n l    r\n p    n\n  s  m \n   zf  "))
     sys.exit(0)
 
 
 def main():
     print("---- Color Names ----")
-    print(f"{pnote(d)} {d.full_name} (chartreuse)")
-    print(f"{pnote(k)} {k.full_name} (green)")
-    print(f"{pnote(r)} {r.full_name} (springgreen)")
-    print(f"{pnote(n)} {n.full_name} (cyan)")
-    print(f"{pnote(m)} {m.full_name} (azure)")
-    print(f"{pnote(f)} {f.full_name} (blue)")
-    print(f"{pnote(z)} {z.full_name} (violet)")
-    print(f"{pnote(s)} {s.full_name} (magenta)")
-    print(f"{pnote(p)} {p.full_name} (rose)")
-    print(f"{pnote(l)} {l.full_name} (red)")
-    print(f"{pnote(v)} {v.full_name} (orange)")
-    print(f"{pnote(t)} {t.full_name} (yellow)")
+    for note in Note:
+        print(f"{pnote(note)} {note.full_name} ({note.color_name})")
 
     print("---- Clockwise Triplets ----")
-    print(
-        f"o triplet: {pnote(d)}{pnote(m)}{pnote(p)} {pnote(m)}{pnote(p)}{pnote(d)} {pnote(p)}{pnote(d)}{pnote(m)}"
-    )
-    print(
-        f"a triplet: {pnote(k)}{pnote(f)}{pnote(l)} {pnote(f)}{pnote(l)}{pnote(k)} {pnote(l)}{pnote(k)}{pnote(f)}"
-    )
-    print(
-        f"e triplet: {pnote(r)}{pnote(z)}{pnote(v)} {pnote(z)}{pnote(v)}{pnote(r)} {pnote(v)}{pnote(r)}{pnote(z)}"
-    )
-    print(
-        f"i triplet: {pnote(n)}{pnote(s)}{pnote(t)} {pnote(s)}{pnote(t)}{pnote(n)} {pnote(t)}{pnote(n)}{pnote(s)}"
-    )
+    print(f"o triplet: {colored('dmp mpd pdm')}")
+    print(f"a triplet: {colored('kfl flk lkf')}")
+    print(f"e triplet: {colored('rzv zvr vrz')}")
+    print(f"i triplet: {colored('nst stn tns')}")
     print("---- Anti-clockwise Triplets ----")
-    print(
-        f"o triplet: {pnote(d)}{pnote(p)}{pnote(m)} {pnote(p)}{pnote(m)}{pnote(d)} {pnote(m)}{pnote(d)}{pnote(p)}"
-    )
-    print(
-        f"a triplet: {pnote(k)}{pnote(l)}{pnote(f)} {pnote(l)}{pnote(f)}{pnote(k)} {pnote(f)}{pnote(k)}{pnote(l)}"
-    )
-    print(
-        f"e triplet: {pnote(r)}{pnote(v)}{pnote(z)} {pnote(v)}{pnote(z)}{pnote(r)} {pnote(z)}{pnote(r)}{pnote(v)}"
-    )
-    print(
-        f"i triplet: {pnote(n)}{pnote(t)}{pnote(s)} {pnote(t)}{pnote(s)}{pnote(n)} {pnote(s)}{pnote(n)}{pnote(t)}"
-    )
+    print(f"o triplet: {colored('dpm pmd mdp')}")
+    print(f"a triplet: {colored('klf lfk fkl')}")
+    print(f"e triplet: {colored('rvz vzr zrv')}")
+    print(f"i triplet: {colored('nts tsn snt')}")
     print("---- Notes in Line ----")
-    print(
-        3
-        * f"{pnote(d)}{pnote(k)}{pnote(r)}{pnote(n)}{pnote(m)}{pnote(f)}{pnote(z)}{pnote(s)}{pnote(p)}{pnote(l)}{pnote(v)}{pnote(t)}"
-    )
+    print(colored(3 * "dkrnmfzsplvt"))
 
     print("---- Identify the interval (given two notes) ----")
     signal.signal(signal.SIGINT, signal_handler)
