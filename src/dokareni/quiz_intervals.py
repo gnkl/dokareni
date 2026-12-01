@@ -137,6 +137,9 @@ def main():
             print(f" {pnote(note1)} {drct} {pnote(note2)} : ", end="", flush=True)
             play_two_notes(note1, note2, drct)  # uncomment to play note
             ans = int(input())
+        except EOFError:  # Ctrl+D
+            print("\nBye!")
+            return
         except ValueError:
             print("Incorrect input :|")
             print(f"    Actually, {pnote(note1)} {drct} {pnote(note2)} : {dist}")

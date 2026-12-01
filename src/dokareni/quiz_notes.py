@@ -72,6 +72,9 @@ def main():
             play_note(root_note)
             inp = input()
             ans = inp.strip().split()
+        except (EOFError, KeyboardInterrupt):  # Ctrl+D / Ctrl+C
+            print("\nBye!")
+            return
         except ValueError:
             print("Incorrect input :|")
             is_correct, correct_notes = check(root_note, drct, guess_intr)

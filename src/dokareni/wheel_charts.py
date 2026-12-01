@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 
 # styles: https://matplotlib.org/stable/gallery/style_sheets/style_sheets_reference.html
@@ -59,12 +61,16 @@ def rotate(x):
 def main():
     global notes_arr, notes_colors
     plt.style.use(style)
+    out = Path("charts") / "wheel"
+    out.mkdir(parents=True, exist_ok=True)
     notes_arr = list(reversed(notes_arr))
     notes_colors = list(reversed(notes_colors))
 
     for i in range(12):
         plt.pie(pie_nums, labels=notes_arr, colors=notes_colors)
-        plt.savefig(f"colorwheel_normal_{i:02d}_{''.join(notes_arr)}_style_{style}.jpg")
+        plt.savefig(out / f"colorwheel_normal_{i:02d}_{''.join(notes_arr)}_style_{style}.jpg")
         plt.clf()
         notes_arr = rotate(notes_arr)
         notes_colors = rotate(notes_colors)
+
+    print(f"Charts written to {out}/")

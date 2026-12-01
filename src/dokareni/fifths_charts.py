@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 
 # styles: https://matplotlib.org/stable/gallery/style_sheets/style_sheets_reference.html
@@ -45,12 +47,14 @@ def reorder_5ths(arr):
 def main():
     global notes_arr, notes_colors
     plt.style.use(style)
+    out = Path("charts") / "fifths"
+    out.mkdir(parents=True, exist_ok=True)
     notes_arr = reorder_5ths(notes_arr)
     notes_colors = reorder_5ths(notes_colors)
 
     for i in range(12):
         plt.pie(pie_nums, labels=notes_arr, colors=notes_colors)
-        plt.savefig(f"colorwheel_4ths_{i:02d}_{''.join(notes_arr)}_style{style}.jpg")
+        plt.savefig(out / f"colorwheel_4ths_{i:02d}_{''.join(notes_arr)}_style{style}.jpg")
         plt.clf()
         notes_arr = rotate(notes_arr)
         notes_colors = rotate(notes_colors)
@@ -60,7 +64,9 @@ def main():
 
     for i in range(12):
         plt.pie(pie_nums, labels=notes_arr, colors=notes_colors)
-        plt.savefig(f"colorwheel_5ths_{i:02d}_{''.join(notes_arr)}_style{style}.jpg")
+        plt.savefig(out / f"colorwheel_5ths_{i:02d}_{''.join(notes_arr)}_style{style}.jpg")
         plt.clf()
         notes_arr = rotate(notes_arr)
         notes_colors = rotate(notes_colors)
+
+    print(f"Charts written to {out}/")

@@ -25,7 +25,7 @@ Requires [uv](https://docs.astral.sh/uv/getting-started/installation/) (it insta
 uv run dokareni-intervals    # see two notes, type the interval (e.g. 7 or -5)
 uv run dokareni-notes        # see a root note + intervals, type the notes (e.g. s t)
 
-# colour-wheel charts (need the optional matplotlib extra; images go to the current folder)
+# colour-wheel charts (need the optional matplotlib extra; images go to ./charts/fifths and ./charts/wheel)
 uv sync --extra charts
 uv run dokareni-fifths-charts
 uv run dokareni-wheel-charts
