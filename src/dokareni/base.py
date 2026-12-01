@@ -1,4 +1,6 @@
-import os
+import shutil
+import subprocess
+import sys
 from enum import Enum
 from importlib.resources import files
 
@@ -68,9 +70,19 @@ def notes(letters: str = "dkrnmfzsplvt") -> list[Note]:
     return [Note[c] for c in letters if not c.isspace()]
 
 
+_PLAYER = shutil.which("afplay")  # macOS only; None elsewhere
+_warned_no_audio = False
+
+
 def play_note(note: Note, lvl: int = 4) -> None:
+    global _warned_no_audio
+    if _PLAYER is None:
+        if not _warned_no_audio:
+            print("(audio disabled: `afplay` not found, macOS only)", file=sys.stderr)
+            _warned_no_audio = True
+        return
     filepath = files("dokareni") / "data" / "piano-mp3" / f"{note.mp3_name}{lvl}.mp3"
-    os.system(f"afplay '{filepath}'")
+    subprocess.run([_PLAYER, str(filepath)], check=False)
 
 
 # printable format for note (using the color)
