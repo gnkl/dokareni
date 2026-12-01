@@ -1,5 +1,6 @@
 from collections import namedtuple
 import os
+from importlib.resources import files
 
 # play background C note with this video: https://www.youtube.com/watch?v=OEEKE3wY9Yk&ab_channel=HealingVibrations
 Note = namedtuple("Note", "let syl num color mp3_name full_name") # letter, syllable, number
@@ -18,8 +19,8 @@ v = Note('v', 've', 10, '#ff8000', "Bb", "A#/Bb")
 t = Note('t', 'ti', 11, '#ffff00', "B", "B")
 
 def play_note(note: Note, lvl = 4):
-    filepath = f"./piano-mp3/{note.mp3_name}{lvl}.mp3"
-    os.system("afplay " + filepath)
+    filepath = files("dokareni") / "data" / "piano-mp3" / f"{note.mp3_name}{lvl}.mp3"
+    os.system(f"afplay '{filepath}'")
 
 notes_vec = [d,k,r,n,m,f,z,s,p,l,v,t]
 

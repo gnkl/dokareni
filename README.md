@@ -5,8 +5,10 @@ Dokareni is a system to express and comprehend music, to communicate musical ide
 ## code in this project
 
 ### About the python programs
-* `dokareni_test.py` and `dokareni_test2.py` are great for practicing intervals in dokareni system. `dokareni_base.py` contains the main notes to compose a randomised practice with the intervals.
-* `dkrn_chrats_5ths.py` and `dkrn_chrats_wheel.py` produce diagrams with colors for the dokareni notes.
+The code lives in `src/dokareni/`:
+* `quiz_intervals.py` (`dokareni-intervals`) and `quiz_notes.py` (`dokareni-notes`) are great for practicing intervals in dokareni system. `base.py` contains the main notes to compose a randomised practice with the intervals.
+* `fifths_charts.py` (`dokareni-fifths-charts`) and `wheel_charts.py` (`dokareni-wheel-charts`) produce diagrams with colors for the dokareni notes.
+* `data/piano-mp3/` holds the piano samples (audio playback uses macOS `afplay`).
 
 ### :movie_camera: Program gifs
 
@@ -15,18 +17,30 @@ Dokareni is a system to express and comprehend music, to communicate musical ide
 ![dokareni_test_2](./assets/dokareni_test_2.gif)
 
 ### how to run
-```
-# running a script
-source venv/bin/activate
-python3 -m pip install -r requirements.txt
-python3 dokareni_test.py 
-deactivate
 
-# creating virtual env, installing dependencies
-virtualenv venv 
-source venv/bin/activate
-python3 -m pip install <pip-package>
-pip freeze > requirements.txt 
+Requires [uv](https://docs.astral.sh/uv/getting-started/installation/) (it installs Python 3.12 for you if needed).
+
+```bash
+# practice quizzes (Ctrl+C to quit)
+uv run dokareni-intervals    # see two notes, type the interval (e.g. 7 or -5)
+uv run dokareni-notes        # see a root note + intervals, type the notes (e.g. s t)
+
+# colour-wheel charts (need the optional matplotlib extra; images go to the current folder)
+uv sync --extra charts
+uv run dokareni-fifths-charts
+uv run dokareni-wheel-charts
+```
+
+`uv run` creates `.venv/` and installs everything on first use. To get the commands
+globally, outside the repo: `uv tool install '.[charts]'`.
+
+### development
+
+```bash
+uv sync --extra charts       # create/refresh .venv (includes the dev tools)
+uv add <package>             # add a dependency (updates pyproject.toml and uv.lock)
+uv run ruff format           # format the code
+uv run ruff check            # lint the code
 ```
 
 ## reasoning behind developing the notation system

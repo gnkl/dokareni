@@ -1,0 +1,31 @@
+[project]
+name = "dokareni"
+version = "0.1.0"
+description = "A 12-syllable, colour-coded notation system for musical pitch, with ear-training quizzes."
+readme = "README.md"
+authors = [
+    { name = "Georgios", email = "giorgosgnkl@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+dokareni-intervals = "dokareni.quiz_intervals:main"
+dokareni-notes = "dokareni.quiz_notes:main"
+dokareni-fifths-charts = "dokareni.fifths_charts:main"
+dokareni-wheel-charts = "dokareni.wheel_charts:main"
+
+[project.optional-dependencies]
+charts = [
+    "matplotlib>=3.11.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.24,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.6",
+]
+

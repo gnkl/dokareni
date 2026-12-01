@@ -1,9 +1,7 @@
-from dokareni_base import *
+from dokareni.base import *
 import random
 import signal
 import sys
-
-print(f"---- Identify the notes (given the intervals) ----")
 
 # get notes and direction
 RAND_INLUDED_NOTES = [d,k,r,n,m,f,z,s,p,l,v,t] # all
@@ -41,24 +39,26 @@ def check(root_note, drct, guess_intr, ans = []):
             is_correct = False
     return is_correct, correct_notes
 
-while True:
-    root_note, drct = get_random()
-    # guess_intr = [1,2,3]
-    guess_intr = get_random_intervals([1,2,3,4,5,6,7,8,9,10,11], keep=2)
-    try:
-        print(f" {pnote(root_note)} {drct} {guess_intr}: ", end="", flush=True)
-        play_note(root_note)
-        inp = input()
-        ans = inp.strip().split()
-    except ValueError:
-        print("Incorrect input :|")
-        is_correct, correct_notes = check(root_note, drct, guess_intr)
-        print(f"    Actually, the notes where {' '.join([pnote(x) for x in correct_notes])}")
-        continue
-    is_correct, correct_notes = check(root_note, drct, guess_intr, ans)
-    if is_correct: 
-        print(f"    Correct :)")
-        # print(f"    Correct :), the notes where {' '.join([pnote(x) for x in correct_notes])}")
-    else:
-        print(f"    Actually, the notes where {' '.join([pnote(x) for x in correct_notes])}")
+def main():
+    print(f"---- Identify the notes (given the intervals) ----")
 
+    while True:
+        root_note, drct = get_random()
+        # guess_intr = [1,2,3]
+        guess_intr = get_random_intervals([1,2,3,4,5,6,7,8,9,10,11], keep=2)
+        try:
+            print(f" {pnote(root_note)} {drct} {guess_intr}: ", end="", flush=True)
+            play_note(root_note)
+            inp = input()
+            ans = inp.strip().split()
+        except ValueError:
+            print("Incorrect input :|")
+            is_correct, correct_notes = check(root_note, drct, guess_intr)
+            print(f"    Actually, the notes where {' '.join([pnote(x) for x in correct_notes])}")
+            continue
+        is_correct, correct_notes = check(root_note, drct, guess_intr, ans)
+        if is_correct: 
+            print(f"    Correct :)")
+            # print(f"    Correct :), the notes where {' '.join([pnote(x) for x in correct_notes])}")
+        else:
+            print(f"    Actually, the notes where {' '.join([pnote(x) for x in correct_notes])}")

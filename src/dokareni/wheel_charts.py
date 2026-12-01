@@ -1,11 +1,9 @@
 import matplotlib.pyplot as plt
-import numpy as np
 
 # styles: https://matplotlib.org/stable/gallery/style_sheets/style_sheets_reference.html
 # style = 'Solarize_Light2' # plot style
 style = 'dark_background'
 # style = 'classic'
-plt.style.use(style) 
 
 
 
@@ -43,12 +41,15 @@ def rotate(x):
 #     notes_arr = rotate(notes_arr)
 #     notes_colors = rotate(notes_colors)
 
-notes_arr = list(reversed(notes_arr))
-notes_colors = list(reversed(notes_colors))
+def main():
+    global notes_arr, notes_colors
+    plt.style.use(style)
+    notes_arr = list(reversed(notes_arr))
+    notes_colors = list(reversed(notes_colors))
 
-for i in range(12):
-    plt.pie(pie_nums, labels=notes_arr, colors=notes_colors)
-    plt.savefig(f"colorwheel_normal_{i:02d}_{''.join(notes_arr)}_style_{style}.jpg")
-    plt.clf()
-    notes_arr = rotate(notes_arr)
-    notes_colors = rotate(notes_colors)
+    for i in range(12):
+        plt.pie(pie_nums, labels=notes_arr, colors=notes_colors)
+        plt.savefig(f"colorwheel_normal_{i:02d}_{''.join(notes_arr)}_style_{style}.jpg")
+        plt.clf()
+        notes_arr = rotate(notes_arr)
+        notes_colors = rotate(notes_colors)

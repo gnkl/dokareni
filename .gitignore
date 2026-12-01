@@ -1,4 +1,21 @@
+# local notes / specs
+.scratch/
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# tool caches
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+
+# generated charts
+charts/
 fifths_charts/
 wheel_charts/
-__pycache__/
-venv/
