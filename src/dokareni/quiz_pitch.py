@@ -1,4 +1,11 @@
-"""Quiz: hear a note, name it. Answer with letter or syllable, optionally the octave: s, si, s4."""
+"""Quiz: hear a note, name it. Answer with letter or syllable, optionally the octave: s, si, s4.
+
+Start simple: `uv run dokareni.quiz_pitch --notes dl --octaves 3 4`.
+Start adding more notes and octaves slowly.
+
+Or `ds`. Then add `dms`. Then `dmsl` and `drmsl`.
+I'm already doing quite well on this on first day.
+"""
 
 import argparse
 import random
