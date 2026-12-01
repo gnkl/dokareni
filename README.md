@@ -38,9 +38,11 @@ globally, outside the repo: `uv tool install '.[charts]'`.
 
 ```bash
 uv sync --extra charts       # create/refresh .venv (includes the dev tools)
+uv run pre-commit install    # once per clone: run ruff + mypy on every commit
 uv add <package>             # add a dependency (updates pyproject.toml and uv.lock)
 uv run ruff format           # format the code
 uv run ruff check            # lint the code
+uv run mypy                  # type-check
 ```
 
 ## reasoning behind developing the notation system
