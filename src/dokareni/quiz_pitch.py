@@ -1,0 +1,64 @@
+"""Quiz: hear a note, name it. Answer with letter or syllable, optionally the octave: s, si, s4."""
+
+import argparse
+import random
+from collections.abc import Sequence
+
+from dokareni.base import Note, notes, play_note, pnote
+
+OCTAVES = (3, 4, 5)
+NAMES = {n.let: n for n in Note} | {n.syl: n for n in Note}
+
+
+def parse(answer: str) -> tuple[Note | None, int | None]:
+    """'s' -> (Note.s, None), 'si4' -> (Note.s, 4), unknown name -> (None, ...)."""
+    name = answer.rstrip("0123456789")
+    octave = int(answer[len(name) :]) if len(name) < len(answer) else None
+    return NAMES.get(name), octave
+
+
+def note_letters(letters: str) -> list[Note]:
+    """argparse type for --notes: 'dmp' -> [Note.d, Note.m, Note.p]."""
+    try:
+        pool = notes(letters)
+    except KeyError as e:
+        raise argparse.ArgumentTypeError(f"unknown note letter {e}, use dkrnmfzsplvt") from None
+    if not pool:
+        raise argparse.ArgumentTypeError("give at least one note letter")
+    return pool
+
+
+def ask(pool: Sequence[Note], octaves: Sequence[int]) -> None:
+    note, octave = random.choice(pool), random.choice(octaves)
+    play_note(note, octave)
+    while not (answer := input(" ? ").strip().lower()):  # empty answer (Enter) = replay
+        play_note(note, octave)
+
+    guess, guess_octave = parse(answer)
+    if guess is note and guess_octave in (None, octave):
+        print(f"    Correct :) {pnote(note)} {note.syl}{octave}")
+    else:
+        print(f"    Actually, {pnote(note)} {note.syl}{octave}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--notes", type=note_letters, default=list(Note), help="note letters to ask, e.g. dmp"
+    )
+    parser.add_argument(
+        "--octaves", type=int, nargs="+", choices=range(1, 8), default=OCTAVES, metavar="N",
+        help="octaves to ask, 1-7 (default: 3 4 5)",
+    )  # fmt: skip
+    args = parser.parse_args()
+
+    print("---- Name the note (e.g. s, si or s4; Enter = replay) ----")
+    try:
+        while True:
+            ask(args.notes, args.octaves)
+    except (EOFError, KeyboardInterrupt):  # Ctrl+D / Ctrl+C
+        print("\nBye!")
+
+
+if __name__ == "__main__":
+    main()

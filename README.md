@@ -6,7 +6,7 @@ Dokareni is a system to express and comprehend music, to communicate musical ide
 
 ### About the python programs
 The code lives in `src/dokareni/`:
-* `quiz_intervals.py` (`dokareni-intervals`) and `quiz_notes.py` (`dokareni-notes`) are great for practicing intervals in dokareni system. `base.py` contains the main notes to compose a randomised practice with the intervals.
+* `quiz_intervals.py` (`dokareni-intervals`) and `quiz_notes.py` (`dokareni-notes`) are great for practicing intervals in dokareni system. `quiz_pitch.py` (`dokareni-pitch`) trains naming a single note by ear. `base.py` contains the main notes to compose a randomised practice with the intervals.
 * `fifths_charts.py` (`dokareni-fifths-charts`) and `wheel_charts.py` (`dokareni-wheel-charts`) produce diagrams with colors for the dokareni notes.
 * `data/piano-mp3/` holds the piano samples (audio playback uses macOS `afplay`).
 
@@ -24,6 +24,8 @@ Requires [uv](https://docs.astral.sh/uv/getting-started/installation/) (it insta
 # practice quizzes (Ctrl+C to quit)
 uv run dokareni-intervals    # see two notes, type the interval (e.g. 7 or -5)
 uv run dokareni-notes        # see a root note + intervals, type the notes (e.g. s t)
+uv run dokareni-pitch        # hear a note, name it (e.g. s, si or s4); Enter replays it
+uv run dokareni-pitch --notes dmp --octaves 4   # easier: only do/mo/po, middle octave
 
 # colour-wheel charts (need the optional matplotlib extra; images go to ./charts/fifths and ./charts/wheel)
 uv sync --extra charts

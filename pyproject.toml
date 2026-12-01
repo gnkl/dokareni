@@ -12,6 +12,7 @@ dependencies = []
 [project.scripts]
 dokareni-intervals = "dokareni.quiz_intervals:main"
 dokareni-notes = "dokareni.quiz_notes:main"
+dokareni-pitch = "dokareni.quiz_pitch:main"
 dokareni-fifths-charts = "dokareni.fifths_charts:main"
 dokareni-wheel-charts = "dokareni.wheel_charts:main"
 
