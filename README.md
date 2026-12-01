@@ -29,6 +29,9 @@ uv run dokareni-notes        # see a root note + intervals, type the notes (e.g.
 uv sync --extra charts
 uv run dokareni-fifths-charts
 uv run dokareni-wheel-charts
+
+# pick colours, note names and matplotlib style (see --help for the presets)
+uv run dokareni-wheel-charts --palette ryk --labels classical --style Solarize_Light2
 ```
 
 `uv run` creates `.venv/` and installs everything on first use. To get the commands
