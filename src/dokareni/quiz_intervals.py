@@ -5,13 +5,13 @@ import sys
 from dokareni.base import N_NOTES, Note, notes, play_note, pnote
 
 # get notes and direction
-RAND_INLUDED_NOTES = notes()  # all
-# RAND_INLUDED_NOTES = notes("dmp")  # o triplet
-# RAND_INLUDED_NOTES = notes("kfl")  # a triplet
-# RAND_INLUDED_NOTES = notes("rzv")  # e triplet
-# RAND_INLUDED_NOTES = notes("nst")  # i triplet
-# RAND_INLUDED_NOTES = notes("drmzpv")  # cycle of 2s (oe sixet)
-# RAND_INLUDED_NOTES = notes("knfslt")  # cycle of 2s (ai sixet)
+RAND_INCLUDED_NOTES = notes()  # all
+# RAND_INCLUDED_NOTES = notes("dmp")  # o triplet
+# RAND_INCLUDED_NOTES = notes("kfl")  # a triplet
+# RAND_INCLUDED_NOTES = notes("rzv")  # e triplet
+# RAND_INCLUDED_NOTES = notes("nst")  # i triplet
+# RAND_INCLUDED_NOTES = notes("drmzpv")  # cycle of 2s (oe sixet)
+# RAND_INCLUDED_NOTES = notes("knfslt")  # cycle of 2s (ai sixet)
 
 
 def colored(letters: str) -> str:
@@ -20,15 +20,10 @@ def colored(letters: str) -> str:
 
 
 def get_random():
-    num1 = random.randrange(len(RAND_INLUDED_NOTES))
-    # num1 = 10
-    num2 = num1
-    while num2 == num1:
-        num2 = random.randrange(len(RAND_INLUDED_NOTES))
-    drct = "/" if random.randrange(2) == 1 else "\\"  # ascending or descending
+    note1, note2 = random.sample(RAND_INCLUDED_NOTES, 2)  # two different notes
+    # note1 = Note.v
+    drct = random.choice(["/", "\\"])  # ascending or descending
     # drct = '\\'
-    note1 = RAND_INLUDED_NOTES[num1]
-    note2 = RAND_INLUDED_NOTES[num2]
     return note1, note2, drct
 
 

@@ -3,29 +3,18 @@ import random
 from dokareni.base import Note, notes, play_note, pnote
 
 # get notes and direction
-RAND_INLUDED_NOTES = notes()  # all
+RAND_INCLUDED_NOTES = notes()  # all
 
 
 def get_random():
-    num1 = random.randrange(len(RAND_INLUDED_NOTES))
-    note1 = RAND_INLUDED_NOTES[num1]
-    drct = "/" if random.randrange(2) == 1 else "\\"  # ascending or descending
+    note1 = random.choice(RAND_INCLUDED_NOTES)
+    drct = random.choice(["/", "\\"])  # ascending or descending
     return note1, drct
 
 
-# guess intervals
+# guess intervals: `keep` different ones, sorted
 def get_random_intervals(intr=(3, 6, 9), keep=3):
-    intr = list(intr)  # work on a copy, never mutate the caller's list
-    if keep == 1:
-        rand_i = random.randrange(len(intr))
-        return [intr[rand_i]]
-    # shuffle does not work great
-    random.shuffle(intr)
-    while keep < len(intr):
-        random.shuffle(intr)
-        intr.pop()
-    intr = list(sorted(intr))
-    return intr
+    return sorted(random.sample(intr, keep))
 
 
 def check(root_note, drct, guess_intr, ans=()):
@@ -62,11 +51,11 @@ def main():
         except ValueError:
             print("Incorrect input :|")
             is_correct, correct_notes = check(root_note, drct, guess_intr)
-            print(f"    Actually, the notes where {' '.join([pnote(x) for x in correct_notes])}")
+            print(f"    Actually, the notes were {' '.join([pnote(x) for x in correct_notes])}")
             continue
         is_correct, correct_notes = check(root_note, drct, guess_intr, ans)
         if is_correct:
             print("    Correct :)")
-            # print(f"    Correct :), the notes where {' '.join([pnote(x) for x in correct_notes])}")
+            # print(f"    Correct :), the notes were {' '.join([pnote(x) for x in correct_notes])}")
         else:
-            print(f"    Actually, the notes where {' '.join([pnote(x) for x in correct_notes])}")
+            print(f"    Actually, the notes were {' '.join([pnote(x) for x in correct_notes])}")

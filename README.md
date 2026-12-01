@@ -88,7 +88,7 @@ ti (t)  -   11  -   B       - #ffff00 (yellow)
 
 Dokareni is about building a system with symmetries (colours, etc) so that patterns can be easily described (while also being easy to learn). 
 
-There are many exercises that can be done to get familiarity with the naming, until somebody gets really familiar. Singing upwards and downwards with 1,5,7 semintones. (cycle of 4ths,5ths). or grouping the notes by distance of (2,3,4,6 semitones). Examples below: 
+There are many exercises that can be done to get familiarity with the naming, until somebody gets really familiar. Singing upwards and downwards with 1,5,7 semitones. (cycle of 4ths,5ths). or grouping the notes by distance of (2,3,4,6 semitones). Examples below: 
 
 ```
 # cycle of 1 semitone:
