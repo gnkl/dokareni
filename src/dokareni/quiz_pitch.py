@@ -15,6 +15,7 @@ from dokareni.base import Note, notes, pnote
 from dokareni.synth import DEFAULT_INSTRUMENT, INSTRUMENTS, play_effect, play_note
 
 OCTAVES = (3, 4, 5)
+INTRO_SECONDS = 0.3  # length of each note in the intro
 NAMES = {n.let: n for n in Note} | {n.syl: n for n in Note}
 
 
@@ -72,8 +73,18 @@ def main() -> None:
     parser.add_argument(
         "--no-feedback", action="store_true", help="no coin/buzz sound after each answer"
     )
+    parser.add_argument(
+        "--no-intro", action="store_true", help="don't play the notes once before the quiz"
+    )
     args = parser.parse_args()
     instruments = list(INSTRUMENTS) if "all" in args.instrument else args.instrument
+
+    if not args.no_intro:  # quick reference: the notes in the given order, then back
+        up = list(dict.fromkeys(args.notes))  # drop repeats, keep order
+        for note in up + up[-2::-1]:  # d r m -> d r m r d
+            print(f"{pnote(note)}", end=" ", flush=True)
+            play_note(note, seconds=INTRO_SECONDS, instrument=instruments[0])
+        print()
 
     print("---- Name the note (e.g. s, si or s4; Enter = replay) ----")
     correct = total = 0
