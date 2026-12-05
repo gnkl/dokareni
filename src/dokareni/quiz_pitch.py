@@ -35,17 +35,20 @@ def note_letters(letters: str) -> list[Note]:
     return pool
 
 
-def ask(pool: Sequence[Note], octaves: Sequence[int]) -> None:
+def ask(pool: Sequence[Note], octaves: Sequence[int]) -> bool:
+    """Ask one question; return whether the answer was correct."""
     note, octave = random.choice(pool), random.choice(octaves)
     play_note(note, octave)
     while not (answer := input(" ? ").strip().lower()):  # empty answer (Enter) = replay
         play_note(note, octave)
 
     guess, guess_octave = parse(answer)
-    if guess is note and guess_octave in (None, octave):
+    correct = guess is note and guess_octave in (None, octave)
+    if correct:
         print(f"    Correct :) {pnote(note)} {note.syl}{octave}")
     else:
         print(f"    Actually, {pnote(note)} {note.syl}{octave}")
+    return correct
 
 
 def main() -> None:
@@ -60,11 +63,14 @@ def main() -> None:
     args = parser.parse_args()
 
     print("---- Name the note (e.g. s, si or s4; Enter = replay) ----")
+    correct = total = 0
     try:
         while True:
-            ask(args.notes, args.octaves)
+            correct += ask(args.notes, args.octaves)
+            total += 1
     except (EOFError, KeyboardInterrupt):  # Ctrl+D / Ctrl+C
-        print("\nBye!")
+        percent = f" ({correct / total:.0%})" if total else ""
+        print(f"\nBye! {correct}/{total} correct{percent}")
 
 
 if __name__ == "__main__":
