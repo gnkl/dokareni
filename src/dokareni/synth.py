@@ -11,7 +11,7 @@ Needs the optional `audio` extra: `uv sync --extra audio`.
     play_chord(notes("dms"))           # do major chord
 """
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 
 import numpy as np
 import numpy.typing as npt
@@ -62,6 +62,47 @@ def play_note(note: Note, octave: int = 4, seconds: float = NOTE_SECONDS) -> Non
 def play_chord(notes: Iterable[Note], octave: int = 4, seconds: float = CHORD_SECONDS) -> None:
     """Play several notes at the same time and wait until they have finished."""
     _play(render([frequency(n, octave) for n in notes], seconds))
+
+
+def _click() -> npt.NDArray[np.float32]:
+    """15 ms burst of noise: no clear pitch, so it gives no reference for the next note."""
+    t = np.arange(int(SAMPLE_RATE * 0.015)) / SAMPLE_RATE
+    noise = np.random.default_rng().uniform(-1, 1, t.size)
+    return (0.5 * noise * np.exp(-t / 0.003)).astype(np.float32)
+
+
+def _square(freq: float, seconds: float) -> npt.NDArray[np.float32]:
+    """Retro, harsh square wave that fades out."""
+    t = np.arange(int(SAMPLE_RATE * seconds)) / SAMPLE_RATE
+    return (0.3 * np.sign(np.sin(2 * np.pi * freq * t)) * np.exp(-8 * t)).astype(np.float32)
+
+
+def _tones(spec: str, seconds: float) -> npt.NDArray[np.float32]:
+    """Quick piano-like notes one after another, e.g. "d6 s6" (letter + octave)."""
+    return np.concatenate(
+        [render([frequency(Note[s[0]], int(s[1:]))], seconds) for s in spec.split()]
+    )
+
+
+# Short sound effects, e.g. for correct / wrong answers. The pitched ones sit in octaves 6-7,
+# well above the quiz notes, so they are hard to use as a reference for the next note.
+EFFECTS: dict[str, Callable[[], npt.NDArray[np.float32]]] = {
+    "ding": lambda: _tones("s6", 0.35),  # one bright high note
+    "chime": lambda: _tones("d6 s6", 0.12),  # rising fifth
+    "coin": lambda: np.concatenate([_square(frequency(Note.s, 6), 0.07),  # default "correct"
+                                    _square(frequency(Note.d, 7), 0.25)]),  # retro arcade
+    "sparkle": lambda: _tones("d6 m6 s6 d7", 0.06),  # fast rising arpeggio
+    "click": _click,  # unpitched tick
+    "buzz": lambda: _square(70, 0.25),  # low and harsh: "wrong"
+}  # fmt: skip
+
+
+EFFECT_VOLUME = 0.10  # effects are played quieter than notes; 1.0 = full volume
+
+
+def play_effect(name: str) -> None:
+    """Play a short sound effect by name (see EFFECTS)."""
+    _play(EFFECTS[name]() * EFFECT_VOLUME)
 
 
 def _play(samples: npt.NDArray[np.float32]) -> None:

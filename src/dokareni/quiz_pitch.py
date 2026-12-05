@@ -9,7 +9,7 @@ I'm already doing quite well on this on first day.
 
 import argparse
 import random
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 from dokareni.base import Note, notes, play_note, pnote
 
@@ -60,13 +60,26 @@ def main() -> None:
         "--octaves", type=int, nargs="+", choices=range(1, 8), default=OCTAVES, metavar="N",
         help="octaves to ask, 1-7 (default: 3 4 5)",
     )  # fmt: skip
+    parser.add_argument(
+        "--no-feedback", action="store_true", help="no coin/buzz sound after each answer"
+    )
     args = parser.parse_args()
+
+    play_effect: Callable[[str], None] | None = None
+    if not args.no_feedback:
+        try:
+            from dokareni.synth import play_effect
+        except ImportError:
+            print("(feedback sounds off: run `uv sync --extra audio` to enable them)")
 
     print("---- Name the note (e.g. s, si or s4; Enter = replay) ----")
     correct = total = 0
     try:
         while True:
-            correct += ask(args.notes, args.octaves)
+            ok = ask(args.notes, args.octaves)
+            if play_effect:
+                play_effect("coin" if ok else "buzz")
+            correct += ok
             total += 1
     except (EOFError, KeyboardInterrupt):  # Ctrl+D / Ctrl+C
         percent = f" ({correct / total:.0%})" if total else ""
