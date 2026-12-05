@@ -42,6 +42,7 @@ class Instrument:
     inharmonicity: float = 0.0  # stiff strings push upper overtones slightly sharp
     detune_cents: float = 0.0  # each note is 2 slightly detuned strings -> gentle beating
     hammer: float = 0.0  # loudness of a short noise "thump" when the note starts
+    volume: float = 0.5  # overall loudness; 1.0 = full scale
 
 
 INSTRUMENTS = {
@@ -91,6 +92,7 @@ def render(
                 wave += loudness * fade * np.sin(2 * np.pi * partial_f * t)
     peak = len(freqs) * len(strings) * sum(loudness for _, loudness in inst.harmonics)
     wave /= peak  # loudest possible sum -> 1, so chords never distort
+    wave *= inst.volume
 
     if inst.hammer:
         noise = np.random.default_rng().uniform(-1, 1, t.size)
