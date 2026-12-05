@@ -266,12 +266,12 @@ wheels = [
 name = "dokareni"
 version = "0.1.0"
 source = { editable = "." }
-
-[package.optional-dependencies]
-audio = [
+dependencies = [
     { name = "numpy" },
     { name = "sounddevice" },
 ]
+
+[package.optional-dependencies]
 charts = [
     { name = "matplotlib" },
 ]
@@ -286,10 +286,10 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "matplotlib", marker = "extra == 'charts'", specifier = ">=3.11.2" },
-    { name = "numpy", marker = "extra == 'audio'", specifier = ">=2.5.5" },
-    { name = "sounddevice", marker = "extra == 'audio'", specifier = ">=0.5.6" },
+    { name = "numpy", specifier = ">=2.5.5" },
+    { name = "sounddevice", specifier = ">=0.5.6" },
 ]
-provides-extras = ["charts", "audio"]
+provides-extras = ["charts"]
 
 [package.metadata.requires-dev]
 dev = [

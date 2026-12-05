@@ -1,6 +1,6 @@
 """Synthesised piano-like notes, an alternative to the bundled mp3 samples.
 
-Needs the optional `audio` extra: `uv sync --extra audio`.
+Example:
 
     from dokareni.base import Note, notes
     from dokareni.synth import play_chord, play_note

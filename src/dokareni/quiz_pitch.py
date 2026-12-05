@@ -9,9 +9,10 @@ I'm already doing quite well on this on first day.
 
 import argparse
 import random
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 
 from dokareni.base import Note, notes, play_note, pnote
+from dokareni.synth import play_effect
 
 OCTAVES = (3, 4, 5)
 NAMES = {n.let: n for n in Note} | {n.syl: n for n in Note}
@@ -65,19 +66,12 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    play_effect: Callable[[str], None] | None = None
-    if not args.no_feedback:
-        try:
-            from dokareni.synth import play_effect
-        except ImportError:
-            print("(feedback sounds off: run `uv sync --extra audio` to enable them)")
-
     print("---- Name the note (e.g. s, si or s4; Enter = replay) ----")
     correct = total = 0
     try:
         while True:
             ok = ask(args.notes, args.octaves)
-            if play_effect:
+            if not args.no_feedback:
                 play_effect("coin" if ok else "buzz")
             correct += ok
             total += 1
