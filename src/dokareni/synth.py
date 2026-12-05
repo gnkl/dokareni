@@ -9,9 +9,11 @@ Example:
     play_note(Note.l, octave=3)        # la, one octave lower
     play_note(Note.s, seconds=0.3)     # si, short
     play_chord(notes("dms"))           # do major chord
+    play_note(Note.d, instrument="piano")  # see INSTRUMENTS
 """
 
 from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
 
 import numpy as np
 import numpy.typing as npt
@@ -25,10 +27,42 @@ A4_HZ = 440.0  # concert pitch: la in octave 4
 NOTE_SECONDS = 0.6
 CHORD_SECONDS = 1.2
 
-# (multiple of the pitch, relative loudness): weaker overtones make it sound less like a beep
-HARMONICS = ((1, 1.0), (2, 0.5), (3, 0.25), (4, 0.12))
-DECAY = 3.0  # how fast the sound fades out, like a struck string; higher = shorter
 EDGE_SECONDS = 0.01  # 10 ms fade in/out so notes start and stop without a click
+
+
+@dataclass(frozen=True)
+class Instrument:
+    """What makes a note sound like a given instrument."""
+
+    # (multiple of the pitch, relative loudness): the overtones give each instrument its colour
+    harmonics: tuple[tuple[int, float], ...]
+    decay: float  # how fast the sound fades out; 0 = holds steady (organ), higher = shorter
+    # Realism extras, mainly for the piano (0 = off):
+    partial_decay: float = 0.0  # higher overtones fade faster: bright attack, mellow tail
+    inharmonicity: float = 0.0  # stiff strings push upper overtones slightly sharp
+    detune_cents: float = 0.0  # each note is 2 slightly detuned strings -> gentle beating
+    hammer: float = 0.0  # loudness of a short noise "thump" when the note starts
+
+
+INSTRUMENTS = {
+    "basic": Instrument(harmonics=((1, 1.0), (2, 0.5), (3, 0.25), (4, 0.12)), decay=3.0),
+    "sine": Instrument(harmonics=((1, 1.0),), decay=2.0),  # pure, flute-like
+    "organ": Instrument(
+        harmonics=((1, 1.0), (2, 0.8), (3, 0.6), (4, 0.4), (6, 0.3), (8, 0.2)), decay=0.0
+    ),
+    "pluck": Instrument(  # guitar-like: bright, then quickly mellow
+        harmonics=tuple((n, 1 / n) for n in range(1, 9)), decay=4.0, partial_decay=1.5
+    ),
+    "piano": Instrument(  # closest to a real piano
+        harmonics=((1, 1.0), (2, 0.6), (3, 0.4), (4, 0.25), (5, 0.2), (6, 0.12), (7, 0.08)),
+        decay=1.5,
+        partial_decay=0.8,
+        inharmonicity=0.0004,
+        detune_cents=1.5,
+        hammer=0.05,
+    ),
+}
+DEFAULT_INSTRUMENT = "basic"
 
 
 def frequency(note: Note, octave: int = 4) -> float:
@@ -37,31 +71,50 @@ def frequency(note: Note, octave: int = 4) -> float:
     return A4_HZ * 2 ** (semitones_from_a4 / 12)
 
 
-def render(freqs: Sequence[float], seconds: float) -> npt.NDArray[np.float32]:
+def render(
+    freqs: Sequence[float], seconds: float, instrument: str = DEFAULT_INSTRUMENT
+) -> npt.NDArray[np.float32]:
     """Mix the pitches into one mono waveform with values in [-1, 1]."""
     if not freqs:
         raise ValueError("need at least one frequency")
+    inst = INSTRUMENTS[instrument]
     t = np.arange(int(SAMPLE_RATE * seconds)) / SAMPLE_RATE  # time of each sample, in seconds
+    strings = (-inst.detune_cents, inst.detune_cents) if inst.detune_cents else (0.0,)
 
     wave = np.zeros_like(t)
     for f in freqs:
-        for multiple, loudness in HARMONICS:
-            wave += loudness * np.sin(2 * np.pi * f * multiple * t)
+        for cents in strings:
+            string_f = f * 2 ** (cents / 1200)  # 100 cents = 1 semitone
+            for multiple, loudness in inst.harmonics:
+                partial_f = string_f * multiple * np.sqrt(1 + inst.inharmonicity * multiple**2)
+                fade = np.exp(-(inst.decay + inst.partial_decay * (multiple - 1)) * t)
+                wave += loudness * fade * np.sin(2 * np.pi * partial_f * t)
+    peak = len(freqs) * len(strings) * sum(loudness for _, loudness in inst.harmonics)
+    wave /= peak  # loudest possible sum -> 1, so chords never distort
 
-    fade = np.exp(-DECAY * t)
+    if inst.hammer:
+        noise = np.random.default_rng().uniform(-1, 1, t.size)
+        wave += inst.hammer * noise * np.exp(-t / 0.005)  # 5 ms thump
+
     edges = np.clip(np.minimum(t, seconds - t) / EDGE_SECONDS, 0, 1)
-    peak = len(freqs) * sum(loudness for _, loudness in HARMONICS)  # loudest possible sum
-    return (wave * fade * edges / peak).astype(np.float32)
+    return np.clip(wave * edges, -1, 1).astype(np.float32)
 
 
-def play_note(note: Note, octave: int = 4, seconds: float = NOTE_SECONDS) -> None:
+def play_note(
+    note: Note, octave: int = 4, seconds: float = NOTE_SECONDS, instrument: str = DEFAULT_INSTRUMENT
+) -> None:
     """Play one note and wait until it has finished."""
-    _play(render([frequency(note, octave)], seconds))
+    _play(render([frequency(note, octave)], seconds, instrument))
 
 
-def play_chord(notes: Iterable[Note], octave: int = 4, seconds: float = CHORD_SECONDS) -> None:
+def play_chord(
+    notes: Iterable[Note],
+    octave: int = 4,
+    seconds: float = CHORD_SECONDS,
+    instrument: str = DEFAULT_INSTRUMENT,
+) -> None:
     """Play several notes at the same time and wait until they have finished."""
-    _play(render([frequency(n, octave) for n in notes], seconds))
+    _play(render([frequency(n, octave) for n in notes], seconds, instrument))
 
 
 def _click() -> npt.NDArray[np.float32]:

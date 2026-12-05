@@ -11,8 +11,8 @@ import argparse
 import random
 from collections.abc import Sequence
 
-from dokareni.base import Note, notes, play_note, pnote
-from dokareni.synth import play_effect
+from dokareni.base import Note, notes, pnote
+from dokareni.synth import DEFAULT_INSTRUMENT, INSTRUMENTS, play_effect, play_note
 
 OCTAVES = (3, 4, 5)
 NAMES = {n.let: n for n in Note} | {n.syl: n for n in Note}
@@ -36,19 +36,22 @@ def note_letters(letters: str) -> list[Note]:
     return pool
 
 
-def ask(pool: Sequence[Note], octaves: Sequence[int]) -> bool:
+def ask(
+    pool: Sequence[Note], octaves: Sequence[int], instruments: Sequence[str] = (DEFAULT_INSTRUMENT,)
+) -> bool:
     """Ask one question; return whether the answer was correct."""
     note, octave = random.choice(pool), random.choice(octaves)
-    play_note(note, octave)
+    instrument = random.choice(instruments)  # replays keep the same instrument
+    play_note(note, octave, instrument=instrument)
     while not (answer := input(" ? ").strip().lower()):  # empty answer (Enter) = replay
-        play_note(note, octave)
+        play_note(note, octave, instrument=instrument)
 
     guess, guess_octave = parse(answer)
     correct = guess is note and guess_octave in (None, octave)
-    if correct:
-        print(f"    Correct :) {pnote(note)} {note.syl}{octave}")
-    else:
-        print(f"    Actually, {pnote(note)} {note.syl}{octave}")
+    reveal = f"{pnote(note)} {note.syl}{octave}" + (
+        f" ({instrument})" if len(instruments) > 1 else ""
+    )
+    print(f"    Correct :) {reveal}" if correct else f"    Actually, {reveal}")
     return correct
 
 
@@ -62,15 +65,21 @@ def main() -> None:
         help="octaves to ask, 1-7 (default: 3 4 5)",
     )  # fmt: skip
     parser.add_argument(
+        "--instrument", nargs="+", choices=[*INSTRUMENTS, "all"], default=[DEFAULT_INSTRUMENT],
+        metavar="NAME", help=f"sound of the notes: {', '.join(INSTRUMENTS)} (default"
+        f" {DEFAULT_INSTRUMENT}). Several, or 'all', = a random one per question",
+    )  # fmt: skip
+    parser.add_argument(
         "--no-feedback", action="store_true", help="no coin/buzz sound after each answer"
     )
     args = parser.parse_args()
+    instruments = list(INSTRUMENTS) if "all" in args.instrument else args.instrument
 
     print("---- Name the note (e.g. s, si or s4; Enter = replay) ----")
     correct = total = 0
     try:
         while True:
-            ok = ask(args.notes, args.octaves)
+            ok = ask(args.notes, args.octaves, instruments)
             if not args.no_feedback:
                 play_effect("coin" if ok else "buzz")
             correct += ok
