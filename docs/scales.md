@@ -30,17 +30,18 @@ Suggested order: the pentatonics first (5 notes), then major and minor, then the
 
 ## Modes of the major scale
 
-Each mode is the white keys starting from a different note. Written from do, they are
-ordered from brightest to darkest; each step down changes one note by a semitone.
+Each mode is the white keys starting from a different note, in piano order (do, re, mo, ...).
+From brightest to darkest: lydian, ionian, mixolydian, dorian, aeolian, phrygian, locrian;
+each step in that order changes one note by a semitone.
 
 | Mode | Tones | Semitones | Degrees | Dokareni | White keys from | Sound |
 |---|---|---|---|---|---|---|
-| Lydian | 7 | 0 2 4 6 7 9 11 | 1 2 3 #4 5 6 7 | `d r m z s l t` | fa | dreamy, floating (`z` instead of `f`) |
 | Ionian (major) | 7 | 0 2 4 5 7 9 11 | 1 2 3 4 5 6 7 | `d r m f s l t` | do | bright, resolved |
-| Mixolydian | 7 | 0 2 4 5 7 9 10 | 1 2 3 4 5 6 b7 | `d r m f s l v` | si | bluesy major, rock (`v` instead of `t`) |
-| Dorian | 7 | 0 2 3 5 7 9 10 | 1 2 b3 4 5 6 b7 | `d r n f s l v` | re | cool minor, funk / jazz (`l` instead of `p`) |
-| Aeolian (minor) | 7 | 0 2 3 5 7 8 10 | 1 2 b3 4 5 b6 b7 | `d r n f s p v` | la | sad, natural minor |
+| Dorian | 7 | 0 2 3 5 7 9 10 | 1 2 b3 4 5 6 b7 | `d r n f s l v` | re | cool minor, funk / jazz (minor with `l` instead of `p`) |
 | Phrygian | 7 | 0 1 3 5 7 8 10 | 1 b2 b3 4 5 b6 b7 | `d k n f s p v` | mo | Spanish / flamenco (`k` right above `d`) |
+| Lydian | 7 | 0 2 4 6 7 9 11 | 1 2 3 #4 5 6 7 | `d r m z s l t` | fa | dreamy, floating (`z` instead of `f`) |
+| Mixolydian | 7 | 0 2 4 5 7 9 10 | 1 2 3 4 5 6 b7 | `d r m f s l v` | si | bluesy major, rock (`v` instead of `t`) |
+| Aeolian (minor) | 7 | 0 2 3 5 7 8 10 | 1 2 b3 4 5 b6 b7 | `d r n f s p v` | la | sad, natural minor |
 | Locrian | 7 | 0 1 3 5 6 8 10 | 1 b2 b3 4 b5 b6 b7 | `d k n f z p v` | ti | unstable, rarely used (no `s`) |
 
 ## Symmetric scales
